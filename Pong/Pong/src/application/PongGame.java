@@ -31,6 +31,10 @@ public class PongGame extends Application
     private double ballSpeedX = 3.5;
     private double ballSpeedY = 3.5;
 
+    private Timeline timeline;
+    private GraphicsContext gameOverGraphics;
+    private boolean gameOver = false;
+
     private int player1Score = 0;
     private int player2Score = 0;
     private String player1Name = "Player 1";
@@ -41,8 +45,9 @@ public class PongGame extends Application
     {
         Canvas canvas = new Canvas(WIDTH, HEIGHT);
         GraphicsContext gc = canvas.getGraphicsContext2D();
+        gameOverGraphics = gc;
 
-        Timeline timeline = new Timeline(new KeyFrame(Duration.millis(16), event -> 
+        timeline = new Timeline(new KeyFrame(Duration.millis(16), event -> 
         {
             update();
             draw(gc);
@@ -110,6 +115,15 @@ public class PongGame extends Application
         gc.setFill(Color.WHITE);
         gc.fillText(player1Name + ": " + player1Score, WIDTH / 4 - 50, 30);
         gc.fillText(player2Name + ": " + player2Score, WIDTH * 3 / 4 - 120, 30);
+
+        if (gameOver)
+        {
+            String winner = (player1Score == 5) ? player1Name : player2Name;
+            gc.setFont(Font.font("Verdana", FontWeight.BOLD, 36));
+            gc.fillText(winner + " wins!", WIDTH / 2 - 110, HEIGHT / 2);
+            gc.setFont(Font.font("Verdana", FontWeight.NORMAL, 16));
+            gc.fillText("Close the window to exit.", WIDTH / 2 - 95, HEIGHT / 2 + 40);
+        }
     }
 
     private void drawPaddle(GraphicsContext gc, double x, double y, double width, double height, Color startColor, Color endColor) 
@@ -195,11 +209,11 @@ public class PongGame extends Application
         }
     }
 
-    private void displayWinner() 
+    private void displayWinner()
     {
-        String winner = (player1Score == 5) ? player1Name : player2Name;
-        System.out.println("Game over! " + winner + " wins!");
-        System.exit(0);
+        gameOver = true;
+        draw(gameOverGraphics);
+        timeline.stop();
     }
 
     public static void main(String[] args) 
